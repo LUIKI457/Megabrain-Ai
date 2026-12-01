@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#080d16">
-  <meta name="description" content="Conecte o celular novo e controle os olhos do Pip.">
+  <meta name="description" content="Controle manual das falas, emoções e reações do Pip.">
   <link rel="manifest" href="/Megabrain-Ai/control.webmanifest">
   <link rel="icon" href="/Megabrain-Ai/icons/eyes.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/Megabrain-Ai/assets/css/app-v10.css">
@@ -21,7 +21,7 @@
       <div class="subpage-intro">
         <p class="eyebrow">CELULAR NOVO · CONTROLE REMOTO</p>
         <h1>Conecte os <span>olhinhos.</span></h1>
-        <p>Escaneie o QR ou abra o link compartilhado pelo celular antigo. Se preferir, digite o código de dez números.</p>
+        <p>Emparelhe para enviar falas e reações. Você já pode configurar as opções de aparência antes de conectar.</p>
       </div>
       <section class="pair-card" aria-labelledby="pair-title">
         <div class="pair-symbol" aria-hidden="true">⌁</div>
@@ -33,9 +33,9 @@
         </form>
         <p class="pair-status" id="pair-status" role="status" aria-live="polite">No celular antigo, toque em ••• e escolha “Sincronizar celular novo”.</p>
       </section>
-      <section class="remote-card" id="remote-controls" hidden aria-labelledby="remote-title">
-        <p class="eyebrow">CONECTADO AO OUTRO CELULAR</p>
-        <h2 id="remote-title">Dê um sinal para o Pip</h2>
+      <section class="remote-card" id="remote-controls" aria-labelledby="remote-title">
+        <p class="eyebrow">COMANDOS PARA O CELULAR DOS OLHOS</p>
+        <h2 id="remote-title">Falas, emoções e reações</h2>
         <div class="control-tabs" role="tablist" aria-label="Seções dos controles do Pip">
           <button class="control-tab" id="control-tab" type="button" role="tab" data-tab="control" aria-controls="control-pane" aria-selected="true" tabindex="0">Controle</button>
           <button class="control-tab" id="appearance-tab" type="button" role="tab" data-tab="appearance" aria-controls="appearance-pane" aria-selected="false" tabindex="-1">Personalização</button>
@@ -43,10 +43,11 @@
         <section class="control-pane" id="control-pane" role="tabpanel" aria-labelledby="control-tab" data-panel="control">
           <div class="voice-panel">
             <button class="voice-toggle" id="voice-toggle" type="button" aria-pressed="false"><span aria-hidden="true">●</span> Falar com o Pip</button>
-            <p class="voice-status" id="voice-status" role="status" aria-live="polite">Toque e diga: “pisca”, “fica feliz” ou “olha pra esquerda”.</p>
-            <p class="voice-hint">O navegador reconhece a fala; só a ação segue para os olhos.</p>
+            <p class="voice-status" id="voice-status" role="status" aria-live="polite">Conecte os celulares para enviar comandos. Ao ativar a escuta, você também pode usar a palavra-chave configurada abaixo.</p>
+            <label class="voice-reply-toggle" for="voice-reply-toggle"><input id="voice-reply-toggle" type="checkbox" checked><span>O Pip responde em voz aos comandos falados</span></label>
+            <p class="voice-hint">A fala é sintetizada pelo próprio celular dos olhos, sem geração de áudio por IA. O PocketPal envia apenas o comando reconhecido; o navegador pode usar seu serviço de reconhecimento de voz. Talvez seja preciso tocar uma vez na tela dos olhos para habilitar a voz.</p>
           </div>
-          <div class="remote-actions">
+          <div class="remote-actions" aria-label="Emoções do Pip">
             <button class="remote-action" data-command="blink" type="button"><span>✦</span>Piscar</button>
             <button class="remote-action" data-mood="curious" type="button" aria-pressed="false"><span>◉</span>Curioso</button>
             <button class="remote-action" data-mood="happy" type="button" aria-pressed="false"><span>⌣</span>Feliz</button>
@@ -55,6 +56,39 @@
             <button class="remote-action" data-mood="sad" type="button" aria-pressed="false"><span>⌢</span>Triste</button>
             <button class="remote-action" data-mood="neutral" type="button" aria-pressed="false"><span>◌</span>Normal</button>
           </div>
+          <section class="manual-speech" aria-labelledby="speech-title">
+            <div class="appearance-heading"><h3 id="speech-title">Falas do Pip</h3><p>Texto falado no celular dos olhos</p></div>
+            <div class="phrase-shortcuts" role="group" aria-label="Frases prontas para o Pip">
+              <button class="phrase-chip" type="button" data-say="Oi! Que bom te ver.">Oi!</button>
+              <button class="phrase-chip" type="button" data-say="Você consegue. Um passo de cada vez.">Você consegue</button>
+              <button class="phrase-chip" type="button" data-say="Vamos fazer uma pausa pra respirar?">Respirar</button>
+              <button class="phrase-chip" type="button" data-say="Estou aqui com você.">Tô aqui</button>
+            </div>
+            <form id="manual-speech-form" class="speech-form">
+              <label class="appearance-label" for="speech-text">Escrever uma fala</label>
+              <textarea id="speech-text" maxlength="160" rows="3" placeholder="Escreva o que o Pip deve falar…"></textarea>
+              <button class="button button-primary" type="submit">Pip, fala isso</button>
+            </form>
+            <form id="speech-trigger-form" class="speech-trigger-form">
+              <h4>Palavra-chave de voz</h4>
+              <label class="appearance-label" for="speech-keyword">Quando ouvir esta palavra…</label>
+              <input id="speech-keyword" type="text" maxlength="32" placeholder="Ex.: pip">
+              <label class="appearance-label" for="speech-keyword-phrase">…falar esta frase</label>
+              <textarea id="speech-keyword-phrase" maxlength="160" rows="2" placeholder="Ex.: Oi! Estou aqui com você."></textarea>
+              <label class="trigger-enabled" for="speech-keyword-enabled"><input id="speech-keyword-enabled" type="checkbox"><span>Ativar enquanto “Falar com o Pip” estiver ouvindo</span></label>
+              <button class="button button-quiet" type="submit">Salvar palavra e frase</button>
+              <p class="appearance-help">A palavra é detectada no celular do controle, só durante a escuta ativada por você. O PocketPal transmite apenas o texto da fala configurada, nunca o áudio.</p>
+            </form>
+            <p class="speech-feedback" id="speech-feedback" role="status" aria-live="polite"></p>
+          </section>
+          <section class="reaction-control" aria-labelledby="reaction-title">
+            <div class="appearance-heading"><h3 id="reaction-title">Reações rápidas</h3><p>Um toque, uma reação</p></div>
+            <div class="reaction-buttons" role="group" aria-label="Reações rápidas do Pip">
+              <button class="reaction-button" type="button" data-reaction="double-blink"><span>✦</span>Piscada dupla</button>
+              <button class="reaction-button" type="button" data-reaction="bounce"><span>↟</span>Pulo feliz</button>
+              <button class="reaction-button" type="button" data-reaction="peek"><span>⌕</span>Espiar</button>
+            </div>
+          </section>
           <section class="gaze-control" aria-labelledby="gaze-title">
             <h3 id="gaze-title">Direção do olhar</h3>
             <div class="gaze-pad" role="group" aria-label="Direcionar o olhar do Pip">
@@ -104,7 +138,7 @@
         <a class="tool-card tool-focus" href="/Megabrain-Ai/focus/"><span class="tool-icon" aria-hidden="true">◷</span><span><strong>Foco</strong><small>Temporizador</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
         <a class="tool-card tool-notes" href="/Megabrain-Ai/notes/"><span class="tool-icon" aria-hidden="true">✎</span><span><strong>Notas</strong><small>Guardadas neste celular</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
       </section>
-      <p class="privacy-note">Só os comandos de expressão, olhar e aparência passam pela conexão. Notas e outros dados não são sincronizados. A conexão requer internet nos dois aparelhos.</p>
+      <p class="privacy-note">Falas digitadas, comandos, reações e aparência só seguem pela conexão após sua ação. Áudio e notas não são enviados pelo PocketPal; o navegador pode processar voz usando o serviço de reconhecimento dele. A conexão requer internet nos dois aparelhos.</p>
     </main>
     <nav class="bottom-nav" aria-label="Navegação principal">
       <a class="nav-item" href="/Megabrain-Ai/control/" aria-current="page"><span aria-hidden="true">⌂</span><small>Controle</small></a>

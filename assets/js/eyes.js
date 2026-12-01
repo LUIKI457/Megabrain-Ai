@@ -35,6 +35,9 @@
   let gazeTimer;
   let glanceTimer;
   let emotionTimer;
+  let reactionTimers = [];
+  let speechUnlocked = false;
+  let pendingSpeech = '';
 
   function validColor(color) { return typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color); }
   function loadAppearance() {
@@ -140,6 +143,46 @@
   function scheduleBlink() {
     blinkTimer = window.setTimeout(() => { blink(); scheduleBlink(); }, 2900 + Math.random() * 3900);
   }
+  function say(text) {
+    const phrase = String(text || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    if (!phrase || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') {
+      if (status) status.textContent = 'Este navegador não oferece fala em voz alta. Os olhos continuam funcionando.';
+      return;
+    }
+    if (!speechUnlocked) {
+      pendingSpeech = phrase;
+      if (status) status.textContent = 'Toque uma vez na tela para habilitar a voz do Pip.';
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(phrase);
+    utterance.lang = 'pt-BR';
+    utterance.rate = 0.95;
+    utterance.pitch = 1.12;
+    utterance.onerror = () => { if (status) status.textContent = 'Não foi possível falar neste momento. Verifique o volume e a síntese de voz do aparelho.'; };
+    window.speechSynthesis.speak(utterance);
+    if (status) status.textContent = 'O Pip está falando.';
+  }
+  function clearReactionTimers() {
+    reactionTimers.forEach(timer => clearTimeout(timer));
+    reactionTimers = [];
+    eyes.classList.remove('is-bouncing');
+  }
+  function react(name) {
+    clearReactionTimers();
+    if (name === 'double-blink') {
+      blink();
+      reactionTimers.push(window.setTimeout(blink, 250));
+    } else if (name === 'bounce') {
+      setMood('happy');
+      eyes.classList.add('is-bouncing');
+      reactionTimers.push(window.setTimeout(() => eyes.classList.remove('is-bouncing'), 700));
+    } else if (name === 'peek') {
+      setLook('left', 0);
+      reactionTimers.push(window.setTimeout(() => setLook('right', 0), 430));
+      reactionTimers.push(window.setTimeout(() => { setLook('center', 0); blink(); }, 900));
+    }
+  }
   function glance() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || appearance.motion === 'minimal') {
       glanceTimer = window.setTimeout(glance, 6000);
@@ -156,6 +199,9 @@
   glanceTimer = window.setTimeout(glance, 1700);
 
   screen?.addEventListener('pointerdown', event => {
+    speechUnlocked = true;
+    if ('speechSynthesis' in window) window.speechSynthesis.resume();
+    if (pendingSpeech) { const queued = pendingSpeech; pendingSpeech = ''; say(queued); }
     if (event.target.closest('button, a, .eyes-dock')) return;
     blink();
   });
@@ -207,6 +253,9 @@
       if (data.type === 'mood') setMood(data.mood);
       if (data.type === 'look') setLook(data.direction);
       if (data.type === 'appearance') setAppearance(data);
+      if (data.type === 'say' && typeof data.text === 'string' && data.text.length <= 160) say(data.text);
+      if (data.type === 'reaction' && ['double-blink', 'bounce', 'peek'].includes(data.reaction)) react(data.reaction);
+      if (['blink', 'mood', 'look'].includes(data.type) && typeof data.reply === 'string' && data.reply.length <= 160) say(data.reply);
     });
     ws.addEventListener('error', () => { if (thisSession === session && status) status.textContent = 'Sem conexão por enquanto. Tentando de novo…'; });
     ws.addEventListener('close', () => {

@@ -52,6 +52,11 @@ function removeClient(client) {
   if (peer) sendJson(peer, { type: 'disconnected' });
   if (!room.eyes && !room.controller) rooms.delete(client.code);
 }
+function withReply(message, command) {
+  const reply = typeof message.reply === 'string' ? message.reply.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+  if (reply && reply.length <= 160) command.reply = reply;
+  return command;
+}
 function handleMessage(client, raw) {
   if (raw.length > 512 || Date.now() - client.lastMessage < 80) return;
   client.lastMessage = Date.now();
@@ -60,9 +65,14 @@ function handleMessage(client, raw) {
   if (client.role !== 'controller') return;
   const peer = rooms.get(client.code)?.eyes;
   if (!peer) { sendJson(client, { type: 'disconnected' }); return; }
-  if (message.type === 'blink') sendJson(peer, { type: 'blink' });
-  if (message.type === 'mood' && ['neutral', 'curious', 'happy', 'sleepy', 'surprised', 'sad'].includes(message.mood)) sendJson(peer, { type: 'mood', mood: message.mood });
-  if (message.type === 'look' && ['left', 'right', 'up', 'down', 'center'].includes(message.direction)) sendJson(peer, { type: 'look', direction: message.direction });
+  if (message.type === 'blink') sendJson(peer, withReply(message, { type: 'blink' }));
+  if (message.type === 'mood' && ['neutral', 'curious', 'happy', 'sleepy', 'surprised', 'sad'].includes(message.mood)) sendJson(peer, withReply(message, { type: 'mood', mood: message.mood }));
+  if (message.type === 'look' && ['left', 'right', 'up', 'down', 'center'].includes(message.direction)) sendJson(peer, withReply(message, { type: 'look', direction: message.direction }));
+  if (message.type === 'say' && typeof message.text === 'string') {
+    const text = message.text.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (text && text.length <= 160) sendJson(peer, { type: 'say', text });
+  }
+  if (message.type === 'reaction' && ['double-blink', 'bounce', 'peek'].includes(message.reaction)) sendJson(peer, { type: 'reaction', reaction: message.reaction });
   if (message.type === 'appearance' && typeof message.autoColor === 'boolean' && /^#[0-9a-f]{6}$/i.test(message.color || '') && ['expressive', 'soft', 'minimal'].includes(message.motion)) {
     sendJson(peer, { type: 'appearance', autoColor: message.autoColor, color: message.color.toLowerCase(), motion: message.motion });
   }

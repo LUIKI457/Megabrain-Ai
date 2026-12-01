@@ -4,18 +4,28 @@
   const codeInput = document.querySelector('#pair-code');
   const status = document.querySelector('#pair-status');
   const controls = document.querySelector('#remote-controls');
+  const disconnectButton = document.querySelector('#disconnect-control');
   const installButton = document.querySelector('#install-control');
   const voiceButton = document.querySelector('#voice-toggle');
   const voiceStatus = document.querySelector('#voice-status');
+  const voiceReplyInput = document.querySelector('#voice-reply-toggle');
   const colorInput = document.querySelector('#pip-color');
   const autoColorInput = document.querySelector('#auto-expression-color');
   const motionInput = document.querySelector('#pip-motion');
+  const speechForm = document.querySelector('#manual-speech-form');
+  const speechText = document.querySelector('#speech-text');
+  const speechFeedback = document.querySelector('#speech-feedback');
+  const triggerForm = document.querySelector('#speech-trigger-form');
+  const keywordInput = document.querySelector('#speech-keyword');
+  const keywordPhraseInput = document.querySelector('#speech-keyword-phrase');
+  const keywordEnabledInput = document.querySelector('#speech-keyword-enabled');
   const controlTabs = controls?.querySelectorAll('[role="tab"][data-tab]');
   const controlPanes = controls?.querySelectorAll('[role="tabpanel"][data-panel]');
   const tabPreferenceKey = 'pocketpal-control-tab';
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const appearanceKey = 'pocketpal-appearance-v1';
+  const speechTriggerKey = 'pocketpal-speech-trigger-v1';
   const defaultAppearance = { autoColor: true, color: '#50eadf', motion: 'expressive' };
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let socket;
   let installPrompt;
   let currentCode = '';
@@ -27,8 +37,15 @@
   let voiceActive = false;
   let reconnectTimer;
   let appearance = loadAppearance();
+  let speechTrigger = loadSpeechTrigger();
+  let voiceReplies = true;
+  try { voiceReplies = localStorage.getItem('pocketpal-voice-replies') !== 'false'; } catch {}
+  if (voiceReplyInput) voiceReplyInput.checked = voiceReplies;
 
   function validColor(color) { return typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color); }
+  function normalizeWords(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+  }
   function loadAppearance() {
     try {
       const saved = JSON.parse(localStorage.getItem(appearanceKey) || 'null');
@@ -40,15 +57,35 @@
       };
     } catch { return { ...defaultAppearance }; }
   }
+  function loadSpeechTrigger() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(speechTriggerKey) || 'null');
+      if (!saved || typeof saved !== 'object') return { enabled: false, keyword: '', phrase: '' };
+      return {
+        enabled: saved.enabled === true,
+        keyword: typeof saved.keyword === 'string' ? normalizeWords(saved.keyword).slice(0, 32) : '',
+        phrase: typeof saved.phrase === 'string' ? saved.phrase.trim().slice(0, 160) : ''
+      };
+    } catch { return { enabled: false, keyword: '', phrase: '' }; }
+  }
   function saveAppearance() {
     try { localStorage.setItem(appearanceKey, JSON.stringify(appearance)); } catch {}
+  }
+  function saveSpeechTrigger() {
+    try { localStorage.setItem(speechTriggerKey, JSON.stringify(speechTrigger)); } catch {}
   }
   function syncAppearanceInputs() {
     if (colorInput) colorInput.value = appearance.color;
     if (autoColorInput) autoColorInput.checked = appearance.autoColor;
     if (motionInput) motionInput.value = appearance.motion;
   }
+  function syncSpeechInputs() {
+    if (keywordInput) keywordInput.value = speechTrigger.keyword;
+    if (keywordPhraseInput) keywordPhraseInput.value = speechTrigger.phrase;
+    if (keywordEnabledInput) keywordEnabledInput.checked = speechTrigger.enabled;
+  }
   syncAppearanceInputs();
+  syncSpeechInputs();
 
   function activateControlTab(name, focus = false) {
     const selected = name === 'appearance' ? 'appearance' : 'control';
@@ -62,10 +99,7 @@
     try { localStorage.setItem(tabPreferenceKey, selected); } catch {}
   }
   let savedTab = 'control';
-  try {
-    const storedTab = localStorage.getItem(tabPreferenceKey);
-    if (storedTab === 'appearance') savedTab = 'appearance';
-  } catch {}
+  try { if (localStorage.getItem(tabPreferenceKey) === 'appearance') savedTab = 'appearance'; } catch {}
   activateControlTab(savedTab);
   controlTabs?.forEach(tab => tab.addEventListener('click', () => activateControlTab(tab.dataset.tab)));
   controls?.querySelector('[role="tablist"]')?.addEventListener('keydown', event => {
@@ -109,19 +143,30 @@
         pairedOnce = true; reconnectAttempt = 0;
         status.textContent = 'Conectado. Os olhos estão ouvindo.';
         controls.hidden = false;
+        if (disconnectButton) disconnectButton.hidden = false;
         sendAppearance();
       }
-      if (data.type === 'waiting') { status.textContent = 'Aguardando o celular dos olhos se conectar…'; controls.hidden = true; }
+      if (data.type === 'waiting') {
+        status.textContent = 'Aguardando o celular dos olhos se conectar…';
+        if (disconnectButton) disconnectButton.hidden = true;
+      }
       if (data.type === 'disconnected') {
-        controls.hidden = true; stopVoice('A conexão caiu. Tentando reconectar…');
+        status.textContent = 'A conexão caiu. Tentando reconectar…';
+        if (disconnectButton) disconnectButton.hidden = true;
+        stopVoice('A conexão caiu. Tentando reconectar…');
         try { ws.close(); } catch {}
       }
     });
     ws.addEventListener('open', () => { if (thisSession === session && !pairedOnce) status.textContent = 'Código recebido. Confirmando conexão…'; });
-    ws.addEventListener('error', () => { if (thisSession === session && !pairedOnce) { status.textContent = 'Não foi possível conectar. Confirme se os dois celulares têm internet.'; controls.hidden = true; } });
+    ws.addEventListener('error', () => {
+      if (thisSession === session && !pairedOnce) {
+        status.textContent = 'Não foi possível conectar. Confirme se os dois celulares têm internet.';
+        if (disconnectButton) disconnectButton.hidden = true;
+      }
+    });
     ws.addEventListener('close', () => {
       if (thisSession !== session || socket !== ws) return;
-      controls.hidden = true;
+      if (disconnectButton) disconnectButton.hidden = true;
       if (intentionalClose) return;
       if (pairedOnce && reconnectAttempt < 5) {
         reconnectAttempt += 1;
@@ -144,7 +189,12 @@
   });
 
   function sendAction(action) {
-    if (socket?.readyState !== WebSocket.OPEN) { if (voiceStatus) voiceStatus.textContent = 'A conexão caiu. Aguarde a reconexão e tente de novo.'; return false; }
+    if (socket?.readyState !== WebSocket.OPEN) {
+      const message = pairedOnce ? 'A conexão caiu. Aguarde a reconexão e tente novamente.' : 'Conecte os celulares acima para enviar esse comando.';
+      if (voiceStatus) voiceStatus.textContent = message;
+      if (!pairedOnce && status) status.textContent = message;
+      return false;
+    }
     socket.send(JSON.stringify(action)); return true;
   }
   function sendAppearance() {
@@ -161,11 +211,58 @@
     if (!validColor(color)) return;
     appearance.color = color.toLowerCase();
     appearance.autoColor = false;
-    saveAppearance();
-    syncAppearanceInputs();
-    sendAppearance();
+    saveAppearance(); syncAppearanceInputs(); sendAppearance();
   }
+  function sendSpeech(text) {
+    const phrase = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 160);
+    if (!phrase) {
+      if (speechFeedback) speechFeedback.textContent = 'Escreva primeiro o que o Pip deve falar.';
+      return false;
+    }
+    if (!sendAction({ type: 'say', text: phrase })) return false;
+    if (speechFeedback) speechFeedback.textContent = `Enviado para o Pip: “${phrase}”`;
+    return true;
+  }
+  function saveTriggerFromForm(event) {
+    event?.preventDefault();
+    const keyword = normalizeWords(keywordInput?.value).slice(0, 32);
+    const phrase = String(keywordPhraseInput?.value || '').trim().replace(/\s+/g, ' ').slice(0, 160);
+    if (!keyword || !phrase) {
+      if (speechFeedback) speechFeedback.textContent = 'Preencha uma palavra-chave e a frase que o Pip deve falar.';
+      return;
+    }
+    speechTrigger = { enabled: Boolean(keywordEnabledInput?.checked), keyword, phrase };
+    saveSpeechTrigger(); syncSpeechInputs();
+    if (speechFeedback) speechFeedback.textContent = speechTrigger.enabled
+      ? `Gatilho salvo: ao ouvir “${keyword}”, o Pip falará a frase configurada.`
+      : `Palavra e frase salvas. Ative a caixa para usar “${keyword}” enquanto a escuta estiver ligada.`;
+  }
+
+  speechForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    if (sendSpeech(speechText?.value)) speechText.value = '';
+  });
+  triggerForm?.addEventListener('submit', saveTriggerFromForm);
+  keywordEnabledInput?.addEventListener('change', () => {
+    if (!speechTrigger.keyword || !speechTrigger.phrase) {
+      keywordEnabledInput.checked = false;
+      if (speechFeedback) speechFeedback.textContent = 'Salve primeiro a palavra-chave e a frase.';
+      return;
+    }
+    speechTrigger.enabled = keywordEnabledInput.checked;
+    saveSpeechTrigger(); syncSpeechInputs();
+    if (speechFeedback) speechFeedback.textContent = speechTrigger.enabled ? `Gatilho “${speechTrigger.keyword}” ativado durante a escuta.` : 'Gatilho por voz pausado.';
+  });
+  voiceReplyInput?.addEventListener('change', () => {
+    voiceReplies = voiceReplyInput.checked;
+    try { localStorage.setItem('pocketpal-voice-replies', String(voiceReplies)); } catch {}
+  });
+
   controls?.addEventListener('click', event => {
+    const phraseButton = event.target.closest('[data-say]');
+    if (phraseButton) { sendSpeech(phraseButton.dataset.say); return; }
+    const reactionButton = event.target.closest('[data-reaction]');
+    if (reactionButton) { sendAction({ type: 'reaction', reaction: reactionButton.dataset.reaction }); return; }
     const colorButton = event.target.closest('[data-pip-color]');
     if (colorButton) { setCustomColor(colorButton.dataset.pipColor); return; }
     const button = event.target.closest('[data-command], [data-mood], [data-look]');
@@ -184,16 +281,16 @@
     appearance.motion = ['expressive', 'soft', 'minimal'].includes(motionInput.value) ? motionInput.value : 'expressive';
     saveAppearance(); syncAppearanceInputs(); sendAppearance();
   });
-  document.querySelector('#disconnect-control')?.addEventListener('click', () => {
+  disconnectButton?.addEventListener('click', () => {
     intentionalClose = true; session += 1; clearTimeout(reconnectTimer);
     stopVoice('Comandos de voz pausados.');
     socket?.close(); socket = null; pairedOnce = false; reconnectAttempt = 0;
-    controls.hidden = true; status.textContent = 'Desconectado. O código continua ativo enquanto a tela dos olhos estiver aberta.';
+    disconnectButton.hidden = true; status.textContent = 'Desconectado. O código continua ativo enquanto a tela dos olhos estiver aberta.';
   });
   codeInput?.addEventListener('input', () => { codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 10); });
 
   function interpret(text) {
-    const words = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const words = normalizeWords(text);
     if (/\b(pisca|piscar|pisque|pisca os olhos)\b/.test(words)) return { type: 'blink', label: 'piscar' };
     if (/\b(feliz|alegre|contente|sorria|sorrir)\b/.test(words)) return { type: 'mood', mood: 'happy', label: 'ficar feliz' };
     if (/\b(curioso|curiosidade)\b/.test(words)) return { type: 'mood', mood: 'curious', label: 'ficar curioso' };
@@ -208,19 +305,42 @@
     if (/\b(centro|frente|mim|aqui)\b/.test(words)) return { type: 'look', direction: 'center', label: 'olhar para frente' };
     return null;
   }
+  function voiceReplyFor(action) {
+    if (action.type === 'blink') return 'Pisca feito!';
+    if (action.type === 'mood') return ({
+      happy: 'Que bom! Estou feliz.', curious: 'Hmm, agora fiquei curioso.',
+      surprised: 'Uau! Que surpresa.', sad: 'Fiquei um pouquinho triste.',
+      sleepy: 'Acho que estou com soninho.', neutral: 'Pronto, voltei ao normal.'
+    })[action.mood] || '';
+    if (action.type === 'look') return ({
+      left: 'Olhei para a esquerda.', right: 'Olhei para a direita.',
+      up: 'Olhei para cima.', down: 'Olhei para baixo.', center: 'Estou olhando para você.'
+    })[action.direction] || '';
+    return '';
+  }
   if (!SpeechRecognition) {
     if (voiceButton) voiceButton.disabled = true;
-    if (voiceStatus) voiceStatus.textContent = 'Comando de voz não disponível neste navegador. Os botões continuam funcionando.';
+    if (voiceStatus) voiceStatus.textContent = 'Comando de voz indisponível neste navegador. Falas digitadas e botões continuam funcionando.';
   } else {
     recognition = new SpeechRecognition();
     recognition.lang = 'pt-BR'; recognition.continuous = true; recognition.interimResults = false; recognition.maxAlternatives = 1;
-    recognition.onstart = () => { voiceActive = true; voiceButton?.setAttribute('aria-pressed', 'true'); voiceButton?.classList.add('is-listening'); if (voiceStatus) voiceStatus.textContent = 'Estou ouvindo. Diga “pisca”, “feliz”, “surpresa”, “triste”, “soninho” ou uma direção.'; };
+    recognition.onstart = () => {
+      voiceActive = true; voiceButton?.setAttribute('aria-pressed', 'true'); voiceButton?.classList.add('is-listening');
+      const keywordHint = speechTrigger.enabled ? ` Diga “${speechTrigger.keyword}” para acionar a fala salva.` : '';
+      if (voiceStatus) voiceStatus.textContent = `Estou ouvindo. Diga uma emoção, “pisca” ou uma direção.${keywordHint}`;
+    };
     recognition.onresult = event => {
       const transcript = event.results[event.results.length - 1][0].transcript.trim();
+      const normalized = ` ${normalizeWords(transcript)} `;
+      if (speechTrigger.enabled && speechTrigger.keyword && normalized.includes(` ${speechTrigger.keyword} `)) {
+        if (sendSpeech(speechTrigger.phrase) && voiceStatus) voiceStatus.textContent = `Palavra-chave “${speechTrigger.keyword}” reconhecida. O Pip vai falar.`;
+        return;
+      }
       const action = interpret(transcript);
-      if (!action) { if (voiceStatus) voiceStatus.textContent = `Ouvi “${transcript}”. Tente: pisca, feliz, curioso, surpresa, triste, soninho, normal ou olhar para uma direção.`; return; }
+      if (!action) { if (voiceStatus) voiceStatus.textContent = `Ouvi “${transcript}”. Tente: pisca, feliz, curioso, surpresa, triste, soninho, normal ou uma direção.`; return; }
       const { label, ...payload } = action;
-      if (sendAction(payload)) {
+      const reply = voiceReplies ? voiceReplyFor(payload) : '';
+      if (sendAction(reply ? { ...payload, reply } : payload)) {
         if (payload.type === 'mood') markMood(payload.mood);
         if (voiceStatus) voiceStatus.textContent = `Ouvi “${transcript}” — ${label}.`;
       }
@@ -237,7 +357,7 @@
   voiceButton?.addEventListener('click', () => {
     if (!SpeechRecognition) return;
     if (voiceActive) { stopVoice('Comandos de voz pausados.'); return; }
-    if (socket?.readyState !== WebSocket.OPEN) { if (voiceStatus) voiceStatus.textContent = 'Conecte primeiro ao celular dos olhos.'; return; }
+    if (socket?.readyState !== WebSocket.OPEN) { if (voiceStatus) voiceStatus.textContent = 'Conecte primeiro ao celular dos olhos.'; if (status) status.textContent = 'Conecte os celulares acima para ativar a escuta.'; return; }
     try { recognition.start(); } catch { if (voiceStatus) voiceStatus.textContent = 'Aguarde um instante e tente novamente.'; }
   });
   const sharedCode = new URLSearchParams(location.search).get('code');
