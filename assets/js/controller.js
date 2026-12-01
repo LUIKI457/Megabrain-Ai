@@ -10,6 +10,9 @@
   const colorInput = document.querySelector('#pip-color');
   const autoColorInput = document.querySelector('#auto-expression-color');
   const motionInput = document.querySelector('#pip-motion');
+  const controlTabs = controls?.querySelectorAll('[role="tab"][data-tab]');
+  const controlPanes = controls?.querySelectorAll('[role="tabpanel"][data-panel]');
+  const tabPreferenceKey = 'pocketpal-control-tab';
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const appearanceKey = 'pocketpal-appearance-v1';
   const defaultAppearance = { autoColor: true, color: '#50eadf', motion: 'expressive' };
@@ -46,6 +49,34 @@
     if (motionInput) motionInput.value = appearance.motion;
   }
   syncAppearanceInputs();
+
+  function activateControlTab(name, focus = false) {
+    const selected = name === 'appearance' ? 'appearance' : 'control';
+    controlTabs?.forEach(tab => {
+      const active = tab.dataset.tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && focus) tab.focus();
+    });
+    controlPanes?.forEach(panel => { panel.hidden = panel.dataset.panel !== selected; });
+    try { localStorage.setItem(tabPreferenceKey, selected); } catch {}
+  }
+  let savedTab = 'control';
+  try {
+    const storedTab = localStorage.getItem(tabPreferenceKey);
+    if (storedTab === 'appearance') savedTab = 'appearance';
+  } catch {}
+  activateControlTab(savedTab);
+  controlTabs?.forEach(tab => tab.addEventListener('click', () => activateControlTab(tab.dataset.tab)));
+  controls?.querySelector('[role="tablist"]')?.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const tabs = Array.from(controlTabs || []);
+    if (!tabs.length) return;
+    event.preventDefault();
+    const current = tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true');
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    activateControlTab(tabs[next].dataset.tab, true);
+  });
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault(); installPrompt = event;
