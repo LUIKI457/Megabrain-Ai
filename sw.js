@@ -1,11 +1,12 @@
-const CACHE_NAME = 'pocketpal-shell-v12';
+const CACHE_NAME = 'pocketpal-shell-v13';
 const CORE_FILES = [
   '/Megabrain-Ai/', '/Megabrain-Ai/control/', '/Megabrain-Ai/eyes/', '/Megabrain-Ai/focus/', '/Megabrain-Ai/notes/', '/Megabrain-Ai/shortcuts/',
   '/Megabrain-Ai/manifest.webmanifest', '/Megabrain-Ai/control.webmanifest', '/Megabrain-Ai/eyes.webmanifest',
   '/Megabrain-Ai/icons/eyes.svg', '/Megabrain-Ai/icons/pal.svg',
   '/Megabrain-Ai/icons/eyes-192.png', '/Megabrain-Ai/icons/eyes-512.png', '/Megabrain-Ai/icons/eyes-maskable-512.png',
   '/Megabrain-Ai/icons/pal-192.png', '/Megabrain-Ai/icons/pal-512.png', '/Megabrain-Ai/icons/pal-maskable-512.png',
-  '/Megabrain-Ai/assets/css/app-v10.css', '/Megabrain-Ai/assets/css/eyes-pupil-free.css', '/Megabrain-Ai/assets/js/app.js', '/Megabrain-Ai/assets/js/eyes.js', '/Megabrain-Ai/assets/js/controller.js',
+  '/Megabrain-Ai/assets/css/app-v10.css', '/Megabrain-Ai/assets/css/eyes-pupil-free.css', '/Megabrain-Ai/assets/css/appearance-controls.css',
+  '/Megabrain-Ai/assets/js/app.js', '/Megabrain-Ai/assets/js/eyes.js', '/Megabrain-Ai/assets/js/controller.js',
   '/Megabrain-Ai/assets/js/focus.js', '/Megabrain-Ai/assets/js/notes.js', '/Megabrain-Ai/assets/js/shortcuts.js',
   '/Megabrain-Ai/assets/js/vendor/qrcode-generator.js',
   '/Megabrain-Ai/assets/js/supabase-config.js', '/Megabrain-Ai/assets/js/realtime-socket.js'

@@ -7,7 +7,12 @@
   const installButton = document.querySelector('#install-control');
   const voiceButton = document.querySelector('#voice-toggle');
   const voiceStatus = document.querySelector('#voice-status');
+  const colorInput = document.querySelector('#pip-color');
+  const autoColorInput = document.querySelector('#auto-expression-color');
+  const motionInput = document.querySelector('#pip-motion');
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const appearanceKey = 'pocketpal-appearance-v1';
+  const defaultAppearance = { autoColor: true, color: '#50eadf', motion: 'expressive' };
   let socket;
   let installPrompt;
   let currentCode = '';
@@ -18,6 +23,29 @@
   let recognition;
   let voiceActive = false;
   let reconnectTimer;
+  let appearance = loadAppearance();
+
+  function validColor(color) { return typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color); }
+  function loadAppearance() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(appearanceKey) || 'null');
+      if (!saved || typeof saved !== 'object') return { ...defaultAppearance };
+      return {
+        autoColor: typeof saved.autoColor === 'boolean' ? saved.autoColor : defaultAppearance.autoColor,
+        color: validColor(saved.color) ? saved.color : defaultAppearance.color,
+        motion: ['expressive', 'soft', 'minimal'].includes(saved.motion) ? saved.motion : defaultAppearance.motion
+      };
+    } catch { return { ...defaultAppearance }; }
+  }
+  function saveAppearance() {
+    try { localStorage.setItem(appearanceKey, JSON.stringify(appearance)); } catch {}
+  }
+  function syncAppearanceInputs() {
+    if (colorInput) colorInput.value = appearance.color;
+    if (autoColorInput) autoColorInput.checked = appearance.autoColor;
+    if (motionInput) motionInput.value = appearance.motion;
+  }
+  syncAppearanceInputs();
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault(); installPrompt = event;
@@ -50,6 +78,7 @@
         pairedOnce = true; reconnectAttempt = 0;
         status.textContent = 'Conectado. Os olhos estão ouvindo.';
         controls.hidden = false;
+        sendAppearance();
       }
       if (data.type === 'waiting') { status.textContent = 'Aguardando o celular dos olhos se conectar…'; controls.hidden = true; }
       if (data.type === 'disconnected') {
@@ -87,12 +116,42 @@
     if (socket?.readyState !== WebSocket.OPEN) { if (voiceStatus) voiceStatus.textContent = 'A conexão caiu. Aguarde a reconexão e tente de novo.'; return false; }
     socket.send(JSON.stringify(action)); return true;
   }
+  function sendAppearance() {
+    return sendAction({ type: 'appearance', autoColor: appearance.autoColor, color: appearance.color, motion: appearance.motion });
+  }
+  function markMood(mood) {
+    controls?.querySelectorAll('[data-mood]').forEach(button => {
+      const active = button.dataset.mood === mood;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+  function setCustomColor(color) {
+    if (!validColor(color)) return;
+    appearance.color = color.toLowerCase();
+    appearance.autoColor = false;
+    saveAppearance();
+    syncAppearanceInputs();
+    sendAppearance();
+  }
   controls?.addEventListener('click', event => {
+    const colorButton = event.target.closest('[data-pip-color]');
+    if (colorButton) { setCustomColor(colorButton.dataset.pipColor); return; }
     const button = event.target.closest('[data-command], [data-mood], [data-look]');
     if (!button) return;
     if (button.dataset.command === 'blink') sendAction({ type: 'blink' });
-    else if (button.dataset.mood) sendAction({ type: 'mood', mood: button.dataset.mood });
-    else if (button.dataset.look) sendAction({ type: 'look', direction: button.dataset.look });
+    else if (button.dataset.mood) {
+      if (sendAction({ type: 'mood', mood: button.dataset.mood })) markMood(button.dataset.mood);
+    } else if (button.dataset.look) sendAction({ type: 'look', direction: button.dataset.look });
+  });
+  autoColorInput?.addEventListener('change', () => {
+    appearance.autoColor = autoColorInput.checked;
+    saveAppearance(); syncAppearanceInputs(); sendAppearance();
+  });
+  colorInput?.addEventListener('change', () => setCustomColor(colorInput.value));
+  motionInput?.addEventListener('change', () => {
+    appearance.motion = ['expressive', 'soft', 'minimal'].includes(motionInput.value) ? motionInput.value : 'expressive';
+    saveAppearance(); syncAppearanceInputs(); sendAppearance();
   });
   document.querySelector('#disconnect-control')?.addEventListener('click', () => {
     intentionalClose = true; session += 1; clearTimeout(reconnectTimer);
@@ -106,7 +165,9 @@
     const words = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     if (/\b(pisca|piscar|pisque|pisca os olhos)\b/.test(words)) return { type: 'blink', label: 'piscar' };
     if (/\b(feliz|alegre|contente|sorria|sorrir)\b/.test(words)) return { type: 'mood', mood: 'happy', label: 'ficar feliz' };
-    if (/\b(curioso|curiosidade|surpreso|surpresa)\b/.test(words)) return { type: 'mood', mood: 'curious', label: 'ficar curioso' };
+    if (/\b(curioso|curiosidade)\b/.test(words)) return { type: 'mood', mood: 'curious', label: 'ficar curioso' };
+    if (/\b(surpreso|surpresa)\b/.test(words)) return { type: 'mood', mood: 'surprised', label: 'ficar surpreso' };
+    if (/\b(triste|tristeza)\b/.test(words)) return { type: 'mood', mood: 'sad', label: 'ficar triste' };
     if (/\b(sono|soninho|dormir|cansado|cansada)\b/.test(words)) return { type: 'mood', mood: 'sleepy', label: 'ficar com sono' };
     if (/\b(normal|acorda|acordar|neutro|neutra|volta)\b/.test(words)) return { type: 'mood', mood: 'neutral', label: 'voltar ao normal' };
     if (/\b(esquerda|esquerdo)\b/.test(words)) return { type: 'look', direction: 'left', label: 'olhar para a esquerda' };
@@ -122,13 +183,16 @@
   } else {
     recognition = new SpeechRecognition();
     recognition.lang = 'pt-BR'; recognition.continuous = true; recognition.interimResults = false; recognition.maxAlternatives = 1;
-    recognition.onstart = () => { voiceActive = true; voiceButton?.setAttribute('aria-pressed', 'true'); voiceButton?.classList.add('is-listening'); if (voiceStatus) voiceStatus.textContent = 'Estou ouvindo. Diga “pisca”, “feliz”, “soninho” ou “olha pra esquerda”.'; };
+    recognition.onstart = () => { voiceActive = true; voiceButton?.setAttribute('aria-pressed', 'true'); voiceButton?.classList.add('is-listening'); if (voiceStatus) voiceStatus.textContent = 'Estou ouvindo. Diga “pisca”, “feliz”, “surpresa”, “triste”, “soninho” ou uma direção.'; };
     recognition.onresult = event => {
       const transcript = event.results[event.results.length - 1][0].transcript.trim();
       const action = interpret(transcript);
-      if (!action) { if (voiceStatus) voiceStatus.textContent = `Ouvi “${transcript}”. Tente: pisca, feliz, curioso, soninho, normal ou olhar para uma direção.`; return; }
+      if (!action) { if (voiceStatus) voiceStatus.textContent = `Ouvi “${transcript}”. Tente: pisca, feliz, curioso, surpresa, triste, soninho, normal ou olhar para uma direção.`; return; }
       const { label, ...payload } = action;
-      if (sendAction(payload)) { if (voiceStatus) voiceStatus.textContent = `Ouvi “${transcript}” — ${label}.`; }
+      if (sendAction(payload)) {
+        if (payload.type === 'mood') markMood(payload.mood);
+        if (voiceStatus) voiceStatus.textContent = `Ouvi “${transcript}” — ${label}.`;
+      }
     };
     recognition.onerror = event => {
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') stopVoice('Microfone bloqueado. Permita o microfone nas configurações do navegador.');

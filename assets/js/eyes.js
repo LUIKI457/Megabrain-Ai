@@ -2,6 +2,7 @@
   'use strict';
   const eyes = document.querySelector('#eyes-pair');
   if (!eyes) return;
+
   const screen = document.querySelector('#eyes-screen');
   const menuButton = document.querySelector('#eyes-menu-trigger');
   const dock = document.querySelector('#eyes-dock');
@@ -12,7 +13,19 @@
   const qrImage = document.querySelector('#sync-qr-image');
   const qrButton = document.querySelector('#show-pair-qr');
   const shareButton = document.querySelector('#share-pair-link');
-  const moods = ['neutral', 'curious', 'happy', 'sleepy'];
+  const moods = ['neutral', 'curious', 'happy', 'sleepy', 'surprised', 'sad'];
+  const moodColors = {
+    neutral: '#50eadf',
+    curious: '#b18cff',
+    happy: '#ff78bd',
+    sleepy: '#ffc86b',
+    surprised: '#ff9b60',
+    sad: '#78aaff'
+  };
+  const appearanceKey = 'pocketpal-appearance-v1';
+  const moodKey = 'pocketpal-mood-v1';
+  let appearance = loadAppearance();
+  let currentMood = loadMood();
   let socket;
   let currentCode = '';
   let session = 0;
@@ -20,6 +33,79 @@
   let reconnectTimer;
   let blinkTimer;
   let gazeTimer;
+  let glanceTimer;
+  let emotionTimer;
+
+  function validColor(color) { return typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color); }
+  function loadAppearance() {
+    const defaults = { autoColor: true, color: '#50eadf', motion: 'expressive' };
+    try {
+      const saved = JSON.parse(localStorage.getItem(appearanceKey) || 'null');
+      if (!saved || typeof saved !== 'object') return defaults;
+      return {
+        autoColor: typeof saved.autoColor === 'boolean' ? saved.autoColor : defaults.autoColor,
+        color: validColor(saved.color) ? saved.color : defaults.color,
+        motion: ['expressive', 'soft', 'minimal'].includes(saved.motion) ? saved.motion : defaults.motion
+      };
+    } catch { return defaults; }
+  }
+  function loadMood() {
+    try {
+      const saved = localStorage.getItem(moodKey);
+      return moods.includes(saved) ? saved : 'neutral';
+    } catch { return 'neutral'; }
+  }
+  function storeAppearance() {
+    try { localStorage.setItem(appearanceKey, JSON.stringify(appearance)); } catch {}
+  }
+  function storeMood() {
+    try { localStorage.setItem(moodKey, currentMood); } catch {}
+  }
+
+  function setEyeColor(color) {
+    const hex = validColor(color) ? color : moodColors.neutral;
+    const channels = hex.slice(1).match(/.{2}/g).map(part => parseInt(part, 16) / 255);
+    const max = Math.max(...channels), min = Math.min(...channels);
+    const delta = max - min;
+    let hue = 0;
+    if (delta !== 0) {
+      if (max === channels[0]) hue = 60 * (((channels[1] - channels[2]) / delta) % 6);
+      else if (max === channels[1]) hue = 60 * ((channels[2] - channels[0]) / delta + 2);
+      else hue = 60 * ((channels[0] - channels[1]) / delta + 4);
+    }
+    hue = (Math.round(hue) + 360) % 360;
+    const lightness = (max + min) / 2;
+    const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1));
+    const sat = Math.round(Math.max(70, Math.min(100, saturation * 100)));
+    const base = Math.round(Math.max(46, Math.min(70, lightness * 100)));
+    const light = Math.min(91, base + 18);
+    const deep = Math.max(24, base - 18);
+    eyes.style.setProperty('--eye-color-light', `hsl(${hue}, ${sat}%, ${light}%)`);
+    eyes.style.setProperty('--eye-color-main', hex.toLowerCase());
+    eyes.style.setProperty('--eye-color-deep', `hsl(${hue}, ${sat}%, ${deep}%)`);
+    eyes.style.setProperty('--eye-glow', `hsla(${hue}, ${sat}%, ${base}%, .78)`);
+    eyes.style.setProperty('--eye-glow-soft', `hsla(${hue}, ${sat}%, ${base}%, .22)`);
+    eyes.style.setProperty('--eye-depth-shadow', `hsla(${hue}, ${sat}%, 15%, .42)`);
+  }
+
+  function applyMotionClass() {
+    eyes.classList.remove('motion-expressive', 'motion-soft', 'motion-minimal');
+    eyes.classList.add(`motion-${appearance.motion}`);
+  }
+  function updateEyeTone() {
+    setEyeColor(appearance.autoColor ? moodColors[currentMood] : appearance.color);
+  }
+  function setAppearance(data) {
+    if (!data || typeof data.autoColor !== 'boolean' || !validColor(data.color) || !['expressive', 'soft', 'minimal'].includes(data.motion)) return;
+    appearance = { autoColor: data.autoColor, color: data.color, motion: data.motion };
+    applyMotionClass();
+    updateEyeTone();
+    storeAppearance();
+    if (appearance.motion !== 'minimal') {
+      clearTimeout(glanceTimer);
+      glanceTimer = window.setTimeout(glance, 500);
+    }
+  }
 
   function blink() {
     eyes.classList.remove('is-blinking');
@@ -30,23 +116,45 @@
   }
   function setLook(direction, duration = 1500) {
     eyes.classList.remove('look-left', 'look-right', 'look-up', 'look-down', 'look-center');
-    eyes.classList.add(`look-${['left','right','up','down','center'].includes(direction) ? direction : 'center'}`);
+    eyes.classList.add(`look-${['left', 'right', 'up', 'down', 'center'].includes(direction) ? direction : 'center'}`);
     clearTimeout(gazeTimer);
     if (direction !== 'center' && duration > 0) gazeTimer = window.setTimeout(() => setLook('center', 0), duration);
   }
-  function scheduleBlink() { blinkTimer = window.setTimeout(() => { blink(); scheduleBlink(); }, 2900 + Math.random() * 3900); }
+  function triggerEmotion() {
+    if (appearance.motion === 'minimal' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    eyes.classList.remove('is-emoting');
+    void eyes.offsetWidth;
+    eyes.classList.add('is-emoting');
+    clearTimeout(emotionTimer);
+    emotionTimer = window.setTimeout(() => eyes.classList.remove('is-emoting'), 1200);
+  }
+  function setMood(mood, animate = true) {
+    if (!moods.includes(mood)) return;
+    moods.forEach(value => eyes.classList.remove(`mood-${value}`));
+    eyes.classList.add(`mood-${mood}`);
+    currentMood = mood;
+    updateEyeTone();
+    storeMood();
+    if (animate) triggerEmotion();
+  }
+  function scheduleBlink() {
+    blinkTimer = window.setTimeout(() => { blink(); scheduleBlink(); }, 2900 + Math.random() * 3900);
+  }
   function glance() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || appearance.motion === 'minimal') {
+      glanceTimer = window.setTimeout(glance, 6000);
+      return;
+    }
     const directions = ['left', 'right', 'center'];
     setLook(directions[Math.floor(Math.random() * directions.length)], 950);
-    window.setTimeout(glance, 4300 + Math.random() * 6200);
+    glanceTimer = window.setTimeout(glance, 4300 + Math.random() * 6200);
   }
-  function setMood(mood) {
-    moods.forEach(value => eyes.classList.remove(`mood-${value}`));
-    if (moods.includes(mood)) eyes.classList.add(`mood-${mood}`);
-  }
+
+  applyMotionClass();
+  setMood(currentMood, false);
   scheduleBlink();
-  window.setTimeout(glance, 1700);
+  glanceTimer = window.setTimeout(glance, 1700);
+
   screen?.addEventListener('pointerdown', event => {
     if (event.target.closest('button, a, .eyes-dock')) return;
     blink();
@@ -98,6 +206,7 @@
       if (data.type === 'blink') blink();
       if (data.type === 'mood') setMood(data.mood);
       if (data.type === 'look') setLook(data.direction);
+      if (data.type === 'appearance') setAppearance(data);
     });
     ws.addEventListener('error', () => { if (thisSession === session && status) status.textContent = 'Sem conexão por enquanto. Tentando de novo…'; });
     ws.addEventListener('close', () => {

@@ -8,6 +8,7 @@
   <link rel="manifest" href="/Megabrain-Ai/control.webmanifest">
   <link rel="icon" href="/Megabrain-Ai/icons/eyes.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/Megabrain-Ai/assets/css/app-v10.css">
+  <link rel="stylesheet" href="/Megabrain-Ai/assets/css/appearance-controls.css">
   <title>Controles — PocketPal</title>
 </head>
 <body>
@@ -42,10 +43,12 @@
         </div>
         <div class="remote-actions">
           <button class="remote-action" data-command="blink" type="button"><span>✦</span>Piscar</button>
-          <button class="remote-action" data-mood="curious" type="button"><span>◉</span>Curioso</button>
-          <button class="remote-action" data-mood="happy" type="button"><span>⌣</span>Feliz</button>
-          <button class="remote-action" data-mood="sleepy" type="button"><span>⌒</span>Soninho</button>
-          <button class="remote-action" data-mood="neutral" type="button"><span>◌</span>Normal</button>
+          <button class="remote-action" data-mood="curious" type="button" aria-pressed="false"><span>◉</span>Curioso</button>
+          <button class="remote-action" data-mood="happy" type="button" aria-pressed="false"><span>⌣</span>Feliz</button>
+          <button class="remote-action" data-mood="sleepy" type="button" aria-pressed="false"><span>⌒</span>Soninho</button>
+          <button class="remote-action" data-mood="surprised" type="button" aria-pressed="false"><span>!</span>Surpreso</button>
+          <button class="remote-action" data-mood="sad" type="button" aria-pressed="false"><span>⌢</span>Triste</button>
+          <button class="remote-action" data-mood="neutral" type="button" aria-pressed="false"><span>◌</span>Normal</button>
         </div>
         <section class="gaze-control" aria-labelledby="gaze-title">
           <h3 id="gaze-title">Direção do olhar</h3>
@@ -57,13 +60,43 @@
             <button class="gaze-button gaze-down" data-look="down" type="button" aria-label="Olhar para baixo">↓</button>
           </div>
         </section>
+        <section class="appearance-panel" aria-labelledby="appearance-title">
+          <div class="appearance-heading">
+            <h3 id="appearance-title">Aparência do Pip</h3>
+            <p>Salva neste celular</p>
+          </div>
+          <label class="appearance-auto" for="auto-expression-color">
+            <input id="auto-expression-color" type="checkbox" checked>
+            <span>Mudar a cor com a expressão</span>
+          </label>
+          <div class="appearance-color-row">
+            <label class="appearance-label" for="pip-color">Cor personalizada</label>
+            <input id="pip-color" type="color" value="#50eadf" aria-label="Escolher cor personalizada dos olhos">
+          </div>
+          <div class="pip-swatches" role="group" aria-label="Cores rápidas">
+            <button class="pip-swatch" type="button" data-pip-color="#50eadf" style="--swatch-color:#50eadf" aria-label="Turquesa"></button>
+            <button class="pip-swatch" type="button" data-pip-color="#ff78bd" style="--swatch-color:#ff78bd" aria-label="Rosa"></button>
+            <button class="pip-swatch" type="button" data-pip-color="#b18cff" style="--swatch-color:#b18cff" aria-label="Lilás"></button>
+            <button class="pip-swatch" type="button" data-pip-color="#ffc86b" style="--swatch-color:#ffc86b" aria-label="Âmbar"></button>
+            <button class="pip-swatch" type="button" data-pip-color="#78aaff" style="--swatch-color:#78aaff" aria-label="Azul"></button>
+          </div>
+          <label class="appearance-motion-row" for="pip-motion">
+            <span class="appearance-label">Animações</span>
+            <select id="pip-motion">
+              <option value="expressive">Expressivas</option>
+              <option value="soft">Suaves</option>
+              <option value="minimal">Só piscadas</option>
+            </select>
+          </label>
+          <p class="appearance-help">Com a cor automática, cada expressão escolhe seu próprio tom. A cor personalizada fica fixa até você ativar essa opção de novo.</p>
+        </section>
         <button class="button button-quiet disconnect-button" id="disconnect-control" type="button">Desconectar</button>
       </section>
       <section class="tool-grid control-tools">
         <a class="tool-card tool-focus" href="/Megabrain-Ai/focus/"><span class="tool-icon" aria-hidden="true">◷</span><span><strong>Foco</strong><small>Temporizador</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
         <a class="tool-card tool-notes" href="/Megabrain-Ai/notes/"><span class="tool-icon" aria-hidden="true">✎</span><span><strong>Notas</strong><small>Guardadas neste celular</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
       </section>
-      <p class="privacy-note">Só os comandos de expressão e olhar passam pela conexão. Notas e outros dados não são sincronizados. A conexão requer internet nos dois aparelhos.</p>
+      <p class="privacy-note">Só os comandos de expressão, olhar e aparência passam pela conexão. Notas e outros dados não são sincronizados. A conexão requer internet nos dois aparelhos.</p>
     </main>
     <nav class="bottom-nav" aria-label="Navegação principal">
       <a class="nav-item" href="/Megabrain-Ai/control/" aria-current="page"><span aria-hidden="true">⌂</span><small>Controle</small></a>

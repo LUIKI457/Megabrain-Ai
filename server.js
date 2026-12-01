@@ -61,8 +61,11 @@ function handleMessage(client, raw) {
   const peer = rooms.get(client.code)?.eyes;
   if (!peer) { sendJson(client, { type: 'disconnected' }); return; }
   if (message.type === 'blink') sendJson(peer, { type: 'blink' });
-  if (message.type === 'mood' && ['neutral', 'curious', 'happy', 'sleepy'].includes(message.mood)) sendJson(peer, { type: 'mood', mood: message.mood });
+  if (message.type === 'mood' && ['neutral', 'curious', 'happy', 'sleepy', 'surprised', 'sad'].includes(message.mood)) sendJson(peer, { type: 'mood', mood: message.mood });
   if (message.type === 'look' && ['left', 'right', 'up', 'down', 'center'].includes(message.direction)) sendJson(peer, { type: 'look', direction: message.direction });
+  if (message.type === 'appearance' && typeof message.autoColor === 'boolean' && /^#[0-9a-f]{6}$/i.test(message.color || '') && ['expressive', 'soft', 'minimal'].includes(message.motion)) {
+    sendJson(peer, { type: 'appearance', autoColor: message.autoColor, color: message.color.toLowerCase(), motion: message.motion });
+  }
 }
 function onSocketData(client, chunk) {
   client.buffer = Buffer.concat([client.buffer, chunk]);

@@ -7,7 +7,9 @@ PocketPal transforma um celular antigo em uma pequena companhia de tela cheia: a
 
 ## O que funciona
 
-A publicação no GitHub Pages inclui olhos expressivos, instalação PWA, cache offline, controles remotos, temporizador de foco, notas locais e atalhos. Os caminhos usam `/Megabrain-Ai/`, o prefixo do site de projeto do GitHub Pages.
+A publicação no GitHub Pages inclui olhos expressivos em tela cheia, instalação PWA, cache offline, controles remotos, temporizador de foco, notas locais e atalhos. Os caminhos usam `/Megabrain-Ai/`, o prefixo do site de projeto do GitHub Pages.
+
+O visual dos olhos usa formas luminosas simples sobre fundo escuro, sem pupilas. A tela de controle permite escolher expressões, alternar entre cores automáticas por expressão e uma cor personalizada, e ajustar as animações entre expressivas, suaves ou somente piscadas.
 
 O pareamento remoto usa Supabase Realtime Broadcast e Presence. O site permanece estático: nenhum backend Node.js precisa rodar no GitHub Pages. O relay usa o projeto Supabase `Megabrain-Ai` já existente no plano Free; não cria tabelas nem grava notas ou comandos no banco. O SDK oficial é carregado pelo CDN do jsDelivr; a conexão de dois celulares requer internet.
 
@@ -20,18 +22,18 @@ O plano Supabase Free custa US$ 0 e inclui 2 milhões de mensagens Realtime por 
 1. Abra [a página pública](https://luiki457.github.io/Megabrain-Ai/) no celular que mostrará os olhos.
 2. Toque no menu `•••` e escolha “Sincronizar celular novo”. O Pip gera um código aleatório de 10 dígitos.
 3. No segundo celular, abra [`/Megabrain-Ai/control/`](https://luiki457.github.io/Megabrain-Ai/control/), escaneie o QR ou digite o código.
-4. Use os botões direcionais e de expressão ou “Falar com o Pip” para enviar comandos de voz, se o navegador oferecer reconhecimento de fala.
+4. Use os botões direcionais, expressões, controles de aparência ou “Falar com o Pip” para enviar comandos de voz, se o navegador oferecer reconhecimento de fala.
 
 ## Privacidade e segurança
 
-O canal de pareamento é público para clientes Supabase, então trate o código de 10 dígitos como uma senha temporária: não o publique nem o envie a pessoas desconhecidas. Quem tiver o código enquanto a tela estiver aberta poderá enviar apenas comandos permitidos de piscada, expressão e direção do olhar. O app envia pelo Supabase somente o comando reconhecido, nunca o áudio; a captura e o processamento de voz seguem as regras do navegador e do serviço de reconhecimento que ele usa. Notas e tarefas não são transmitidas. A chave `sb_publishable_...` usada no cliente é publicável por definição; nenhuma chave secreta de servidor deve ser colocada no site.
+O canal de pareamento é público para clientes Supabase, então trate o código de 10 dígitos como uma senha temporária: não o publique nem o envie a pessoas desconhecidas. Quem tiver o código enquanto a tela estiver aberta poderá enviar comandos permitidos de piscada, expressão, direção do olhar e aparência. O app envia pelo Supabase somente o comando reconhecido, nunca o áudio; a captura e o processamento de voz seguem as regras do navegador e do serviço de reconhecimento que ele usa. Notas e tarefas não são transmitidas. A chave `sb_publishable_...` usada no cliente é publicável por definição; nenhuma chave secreta de servidor deve ser colocada no site.
 
-Notas, preferências e tarefas ficam no armazenamento local do aparelho e não são sincronizadas. Os olhos, foco e notas continuam acessíveis offline depois que os arquivos do app forem carregados; parear aparelhos exige conexão com a internet.
+Notas e tarefas ficam no armazenamento local. As preferências de aparência ficam salvas no controle e são enviadas ao celular dos olhos quando os aparelhos estão conectados. Os olhos, foco e notas continuam acessíveis offline depois que os arquivos do app forem carregados; parear aparelhos exige conexão com a internet.
 
 ## Estrutura
 
 - `index.html` e `eyes/`: experiência eyes-only em tela cheia.
-- `control/`: interface separada de pareamento e controles.
+- `control/`: interface separada de pareamento, expressões, cores e animações.
 - `focus/`, `notes/` e `shortcuts/`: ferramentas locais.
 - `assets/` e `icons/`: estilos, scripts e ícones.
 - `assets/js/supabase-config.js`: URL do projeto e chave publicável; sem segredos.

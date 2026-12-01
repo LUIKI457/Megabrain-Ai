@@ -1,80 +1,158 @@
-/* Expressive, pupil-free Pip eyes: direction comes from the luminous surface and eye shape. */
+/* Pip: display OLED escuro, olhos sólidos e expressões legíveis sem pupilas. */
+.eyes-device {
+  background: radial-gradient(ellipse at 50% 52%, #09131d 0, #03070c 56%, #010204 100%);
+}
+
+.eyes-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #020509;
+}
+
+.eyes-screen::before {
+  background: radial-gradient(ellipse at 50% 50%, rgba(55, 135, 152, .09), transparent 58%);
+}
+
 .eyes-pair {
   --gaze-x: 0%;
   --gaze-y: 0%;
   --gaze-tilt: 0deg;
   --gaze-scale-x: 1;
   --gaze-scale-y: 1;
+  --eye-color-light: #aafff6;
+  --eye-color-main: #50eadf;
+  --eye-color-deep: #12a99f;
+  --eye-glow: rgba(80, 234, 223, .72);
+  --eye-glow-soft: rgba(80, 234, 223, .2);
+  --eye-depth-shadow: rgba(4, 66, 68, .38);
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100svh;
+  gap: clamp(24px, 8vw, 90px);
+  padding: 0 5vw;
+  transform: none;
+  filter: drop-shadow(0 0 26px var(--eye-glow-soft));
 }
 
 .pip-eye {
-  background: radial-gradient(
-    ellipse at calc(46% + var(--gaze-x)) calc(39% + var(--gaze-y)),
-    #e9fff9 0,
-    #b7f9ec 39%,
-    #69ded0 73%,
-    #31aaa4 100%
-  );
-  transition: background .55s ease, transform .55s cubic-bezier(.2,.8,.2,1), height .34s, border-radius .34s;
+  width: clamp(120px, 31vw, 380px);
+  max-width: none;
+  height: clamp(185px, 46vw, 480px);
+  max-height: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 47%;
+  background: linear-gradient(160deg, var(--eye-color-light) 0%, var(--eye-color-main) 57%, var(--eye-color-deep) 100%);
+  box-shadow: 0 0 18px var(--eye-glow), 0 0 64px var(--eye-glow-soft), inset 0 -14px 26px var(--eye-depth-shadow), inset 0 1px 1px rgba(255, 255, 255, .22);
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y));
+  transition: width .34s cubic-bezier(.2, .8, .2, 1), height .34s cubic-bezier(.2, .8, .2, 1), border-radius .34s, background .48s, box-shadow .48s, transform .55s cubic-bezier(.2, .8, .2, 1), filter .34s;
 }
 
 .pip-eye::before {
   position: absolute;
-  inset: 10%;
+  inset: 3% 14% 56%;
   content: '';
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.18), transparent 63%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0));
   pointer-events: none;
 }
 
-.pip-eye {
-  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y));
-}
+/* Efeito de brilho pontual foi removido: cada olho é uma forma única, sem íris ou pupila. */
+.pip-glint { display: none; }
 
-.pip-glint {
-  z-index: 1;
-  top: 23%;
-  left: 29%;
-  width: 9%;
-  height: 7%;
-  background: rgba(255,255,255,.96);
-  box-shadow: 0 0 14px rgba(255,255,255,.72);
-}
+.look-left { --gaze-x: -8%; --gaze-tilt: -3deg; --gaze-scale-x: .97; }
+.look-right { --gaze-x: 8%; --gaze-tilt: 3deg; --gaze-scale-x: .97; }
+.look-up { --gaze-y: -8%; --gaze-scale-y: .96; }
+.look-down { --gaze-y: 8%; --gaze-scale-y: .96; }
+.look-center { --gaze-x: 0%; --gaze-y: 0%; --gaze-tilt: 0deg; --gaze-scale-x: 1; --gaze-scale-y: 1; }
 
-.look-left {
-  --gaze-x: -10%;
-  --gaze-tilt: -3deg;
-  --gaze-scale-x: .97;
+.is-blinking .pip-eye {
+  height: clamp(7px, 1.6vw, 12px);
+  border-radius: 50%;
+  box-shadow: 0 0 15px var(--eye-glow);
 }
+.is-blinking .pip-eye::before { opacity: 0; }
 
-.look-right {
-  --gaze-x: 10%;
-  --gaze-tilt: 3deg;
-  --gaze-scale-x: .97;
+.mood-happy .pip-eye {
+  height: clamp(94px, 27vw, 310px);
+  border-radius: 48% 48% 62% 62%;
 }
-
-.look-up {
-  --gaze-y: -10%;
-  --gaze-scale-y: .94;
+.mood-sleepy .pip-eye {
+  height: clamp(62px, 21vw, 245px);
+  border-radius: 50% 50% 43% 43%;
 }
-
-.look-down {
-  --gaze-y: 10%;
-  --gaze-scale-y: .94;
-}
-
-.look-center {
-  --gaze-x: 0%;
-  --gaze-y: 0%;
-  --gaze-tilt: 0deg;
-  --gaze-scale-x: 1;
-  --gaze-scale-y: 1;
-}
-
 .mood-curious .pip-eye:first-child {
-  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(1.16);
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(1.13);
+}
+.mood-curious .pip-eye:last-child {
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(.94);
+}
+.mood-surprised .pip-eye {
+  height: clamp(196px, 50vw, 530px);
+  border-radius: 46%;
+}
+.mood-sad .pip-eye { border-radius: 52% 52% 42% 42%; }
+.mood-sad .pip-eye:first-child {
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) rotate(5deg);
+}
+.mood-sad .pip-eye:last-child {
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) rotate(-5deg);
 }
 
-.mood-curious .pip-eye:last-child {
-  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(.96);
+.eyes-pair.motion-expressive.is-emoting.mood-happy .pip-eye { animation: pip-happy .76s cubic-bezier(.2, .8, .2, 1); }
+.eyes-pair.motion-expressive.is-emoting.mood-curious .pip-eye { animation: pip-curious .72s ease-out; }
+.eyes-pair.motion-expressive.is-emoting.mood-sleepy .pip-eye { animation: pip-doze 1.05s ease-in-out; }
+.eyes-pair.motion-expressive.is-emoting.mood-surprised .pip-eye { animation: pip-surprise .62s cubic-bezier(.18, .9, .3, 1.2); }
+.eyes-pair.motion-expressive.is-emoting.mood-sad .pip-eye { animation: pip-sad .88s ease-out; }
+.eyes-pair.motion-expressive.is-emoting.mood-neutral .pip-eye { animation: pip-settle .54s ease-out; }
+.eyes-pair.motion-soft.is-emoting .pip-eye { animation: pip-soft .5s ease-out; }
+
+@keyframes pip-happy {
+  0%, 100% { filter: brightness(1); }
+  34% { border-radius: 50% 50% 28% 28%; filter: brightness(1.22); }
+  68% { filter: brightness(1.38); }
 }
+@keyframes pip-curious {
+  0%, 100% { filter: brightness(1); }
+  48% { border-radius: 44%; filter: brightness(1.34); }
+}
+@keyframes pip-doze {
+  0%, 100% { filter: brightness(1); }
+  48% { filter: brightness(.74); }
+}
+@keyframes pip-surprise {
+  0%, 100% { border-radius: 46%; filter: brightness(1); }
+  42% { border-radius: 42%; filter: brightness(1.48); }
+}
+@keyframes pip-sad {
+  0%, 100% { filter: brightness(1); }
+  52% { filter: brightness(.78); }
+}
+@keyframes pip-settle {
+  0% { filter: brightness(1.38); }
+  100% { filter: brightness(1); }
+}
+@keyframes pip-soft {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.16); }
+}
+
+@media (orientation: landscape) {
+  .pip-eye { width: clamp(110px, 24vw, 380px); height: clamp(160px, 50vh, 480px); }
+  .mood-happy .pip-eye { height: clamp(88px, 31vh, 300px); }
+  .mood-sleepy .pip-eye { height: clamp(58px, 24vh, 240px); }
+  .mood-surprised .pip-eye { height: clamp(180px, 56vh, 530px); }
+}
+
+@media (max-width: 360px) {
+  .eyes-pair { gap: 6vw; padding: 0 3vw; }
+  .pip-eye { width: clamp(108px, 31vw, 150px); height: clamp(164px, 46vw, 200px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-eye, .eyes-pair { transition: none !important; }
+  .eyes-pair.is-emoting .pip-eye { animation: none !important; }
+}
+
+.eyes-pair.motion-minimal .pip-eye { transition: none; }
