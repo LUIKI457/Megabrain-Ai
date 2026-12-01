@@ -32,6 +32,7 @@
   let session = 0;
   let reconnectAttempt = 0;
   let pairedOnce = false;
+  let hasConnectedOnce = false;
   let intentionalClose = false;
   let recognition;
   let voiceActive = false;
@@ -128,10 +129,13 @@
     try { recognition?.stop(); } catch {}
     if (message && voiceStatus) voiceStatus.textContent = message;
   }
+  function reconnectDelay(attempt) {
+    return Math.min(1000 * 2 ** Math.min(Math.max(0, attempt - 1), 5), 30000);
+  }
   function connect(code, thisSession) {
     if (thisSession !== session) return;
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    status.textContent = reconnectAttempt ? `Reconectando… (${reconnectAttempt}/5)` : 'Conectando ao celular antigo…';
+    status.textContent = reconnectAttempt ? `Reconectando… tentativa ${reconnectAttempt}` : 'Conectando ao celular antigo…';
     const ws = window.PocketPalRealtime && window.PocketPalSocket
       ? new window.PocketPalSocket(code, 'controller')
       : new WebSocket(`${protocol}//${location.host}/Megabrain-Ai/sync?role=controller&code=${code}`);
@@ -147,17 +151,27 @@
         sendAppearance();
       }
       if (data.type === 'waiting') {
+        pairedOnce = false;
         status.textContent = 'Aguardando o celular dos olhos se conectar…';
+        controls.hidden = true;
         if (disconnectButton) disconnectButton.hidden = true;
+        stopVoice('Aguardando a conexão com os olhos.');
       }
       if (data.type === 'disconnected') {
+        pairedOnce = false;
         status.textContent = 'A conexão caiu. Tentando reconectar…';
+        controls.hidden = true;
         if (disconnectButton) disconnectButton.hidden = true;
         stopVoice('A conexão caiu. Tentando reconectar…');
         try { ws.close(); } catch {}
       }
     });
-    ws.addEventListener('open', () => { if (thisSession === session && !pairedOnce) status.textContent = 'Código recebido. Confirmando conexão…'; });
+    ws.addEventListener('open', () => {
+      if (thisSession !== session) return;
+      hasConnectedOnce = true;
+      reconnectAttempt = 0;
+      if (!pairedOnce) status.textContent = 'Canal ativo. Aguardando o outro celular…';
+    });
     ws.addEventListener('error', () => {
       if (thisSession === session && !pairedOnce) {
         status.textContent = 'Não foi possível conectar. Confirme se os dois celulares têm internet.';
@@ -168,14 +182,17 @@
       if (thisSession !== session || socket !== ws) return;
       if (disconnectButton) disconnectButton.hidden = true;
       if (intentionalClose) return;
-      if (pairedOnce && reconnectAttempt < 5) {
+      const wasPaired = pairedOnce;
+      pairedOnce = false;
+      controls.hidden = true;
+      if (wasPaired) stopVoice('A conexão caiu. Tentando reconectar…');
+      if (wasPaired || hasConnectedOnce || reconnectAttempt < 5) {
         reconnectAttempt += 1;
-        status.textContent = `Conexão interrompida. Tentando novamente (${reconnectAttempt}/5)…`;
+        status.textContent = `Conexão interrompida. Tentando novamente (${reconnectAttempt})…`;
         clearTimeout(reconnectTimer);
-        reconnectTimer = window.setTimeout(() => connect(code, thisSession), Math.min(1000 * 2 ** (reconnectAttempt - 1), 8000));
+        reconnectTimer = window.setTimeout(() => connect(code, thisSession), reconnectDelay(reconnectAttempt));
       } else {
-        status.textContent = pairedOnce ? 'Sem conexão. Gere um novo código no celular antigo.' : 'Código indisponível. Gere outro no celular antigo e tente novamente.';
-        pairedOnce = false;
+        status.textContent = hasConnectedOnce ? 'Sem conexão. Verifique os celulares e tente novamente.' : 'Código indisponível. Gere outro no celular antigo e tente novamente.';
       }
     });
   }
@@ -184,13 +201,36 @@
     const code = codeInput.value.replace(/\D/g, '').slice(0, 10);
     if (!/^\d{10}$/.test(code)) { status.textContent = 'Digite os dez números mostrados no celular antigo.'; return; }
     intentionalClose = true; clearTimeout(reconnectTimer); socket?.close();
-    session += 1; currentCode = code; reconnectAttempt = 0; pairedOnce = false; intentionalClose = false;
+    session += 1; currentCode = code; reconnectAttempt = 0; pairedOnce = false; hasConnectedOnce = false; intentionalClose = false;
     connect(currentCode, session);
   });
 
+  function reconnectOnReturn() {
+    if (!currentCode || intentionalClose || navigator.onLine === false || socket?.readyState === WebSocket.OPEN) return;
+    clearTimeout(reconnectTimer);
+    reconnectAttempt = 0;
+    const thisSession = session;
+    const previousSocket = socket;
+    socket = null;
+    if (previousSocket) {
+      intentionalClose = true;
+      previousSocket.close();
+      intentionalClose = false;
+    }
+    status.textContent = 'Rede disponível. Reabrindo conexão…';
+    reconnectTimer = window.setTimeout(() => connect(currentCode, thisSession), 500);
+  }
+  window.addEventListener('online', reconnectOnReturn);
+  window.addEventListener('offline', () => {
+    if (currentCode) status.textContent = 'Sem internet neste celular. Vou reconectar quando a rede voltar.';
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') reconnectOnReturn();
+  });
+
   function sendAction(action) {
-    if (socket?.readyState !== WebSocket.OPEN) {
-      const message = pairedOnce ? 'A conexão caiu. Aguarde a reconexão e tente novamente.' : 'Conecte os celulares acima para enviar esse comando.';
+    if (socket?.readyState !== WebSocket.OPEN || !pairedOnce) {
+      const message = pairedOnce ? 'A conexão caiu. Aguarde a reconexão e tente novamente.' : 'Aguarde os dois celulares aparecerem como conectados antes de enviar comandos.';
       if (voiceStatus) voiceStatus.textContent = message;
       if (!pairedOnce && status) status.textContent = message;
       return false;

@@ -83,21 +83,24 @@
   border-radius: 50% 50% 43% 43%;
 }
 .mood-curious .pip-eye:first-child {
-  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(1.13);
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(1.24);
 }
 .mood-curious .pip-eye:last-child {
-  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(.94);
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(.78);
 }
 .mood-surprised .pip-eye {
-  height: clamp(196px, 50vw, 530px);
+  height: clamp(220px, 58vw, 560px);
   border-radius: 46%;
 }
-.mood-sad .pip-eye { border-radius: 52% 52% 42% 42%; }
+.mood-sad .pip-eye {
+  height: clamp(150px, 40vw, 400px);
+  border-radius: 52% 52% 42% 42%;
+}
 .mood-sad .pip-eye:first-child {
-  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) rotate(5deg);
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) rotate(9deg);
 }
 .mood-sad .pip-eye:last-child {
-  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) rotate(-5deg);
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) rotate(-9deg);
 }
 
 .eyes-pair.motion-expressive.is-emoting.mood-happy .pip-eye { animation: pip-happy .76s cubic-bezier(.2, .8, .2, 1); }
@@ -142,7 +145,8 @@
   .pip-eye { width: clamp(110px, 24vw, 380px); height: clamp(160px, 50vh, 480px); }
   .mood-happy .pip-eye { height: clamp(88px, 31vh, 300px); }
   .mood-sleepy .pip-eye { height: clamp(58px, 24vh, 240px); }
-  .mood-surprised .pip-eye { height: clamp(180px, 56vh, 530px); }
+  .mood-surprised .pip-eye { height: clamp(210px, 64vh, 560px); }
+  .mood-sad .pip-eye { height: clamp(140px, 44vh, 390px); }
 }
 
 @media (max-width: 360px) {

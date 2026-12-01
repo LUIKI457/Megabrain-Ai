@@ -28,6 +28,7 @@
       this.closed = false;
       this.channel = null;
       const client = window.PocketPalRealtime;
+      this.client = client;
       if (!client) {
         queueMicrotask(() => {
           this.emit('error', { message: 'Supabase Realtime não carregou.' });
@@ -117,7 +118,7 @@
       if (this.closed) return;
       this.closed = true;
       this.readyState = PocketPalSocket.CLOSING;
-      const client = window.PocketPalRealtime;
+      const client = this.client;
       const channel = this.channel;
       this.channel = null;
       if (client && channel) client.removeChannel(channel).catch(() => {});

@@ -260,13 +260,22 @@
     ws.addEventListener('error', () => { if (thisSession === session && status) status.textContent = 'Sem conexão por enquanto. Tentando de novo…'; });
     ws.addEventListener('close', () => {
       if (thisSession !== session || socket !== ws) return;
-      if (reconnectAttempt < 5) {
-        reconnectAttempt += 1;
-        if (status) status.textContent = `Reconectando… (${reconnectAttempt}/5)`;
-        clearTimeout(reconnectTimer);
-        reconnectTimer = window.setTimeout(() => connectEyes(code, thisSession), Math.min(900 * 2 ** (reconnectAttempt - 1), 7000));
-      } else if (status) status.textContent = 'Ainda sem rede. Toque em sincronizar para tentar de novo.';
+      reconnectAttempt += 1;
+      if (status) status.textContent = `Conexão interrompida. Reconectando… tentativa ${reconnectAttempt}`;
+      clearTimeout(reconnectTimer);
+      reconnectTimer = window.setTimeout(() => connectEyes(code, thisSession), Math.min(1000 * 2 ** Math.min(reconnectAttempt - 1, 5), 30000));
     });
+  }
+  function reconnectEyesOnReturn() {
+    if (!currentCode || navigator.onLine === false || socket?.readyState === WebSocket.OPEN) return;
+    clearTimeout(reconnectTimer);
+    reconnectAttempt = 0;
+    const thisSession = session;
+    const previousSocket = socket;
+    socket = null;
+    previousSocket?.close();
+    if (status) status.textContent = 'Rede disponível. Reabrindo conexão…';
+    reconnectTimer = window.setTimeout(() => connectEyes(currentCode, thisSession), 500);
   }
   function pair() {
     session += 1;
@@ -281,10 +290,12 @@
     connectEyes(currentCode, session);
   }
   document.querySelector('#start-sync')?.addEventListener('click', pair);
-  window.addEventListener('online', () => {
-    if (currentCode && socket?.readyState !== WebSocket.OPEN) {
-      reconnectAttempt = 0; session += 1; socket?.close(); connectEyes(currentCode, session);
-    }
+  window.addEventListener('online', reconnectEyesOnReturn);
+  window.addEventListener('offline', () => {
+    if (currentCode && status) status.textContent = 'Sem internet neste celular. Vou reconectar quando a rede voltar.';
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') reconnectEyesOnReturn();
   });
   qrButton?.addEventListener('click', () => {
     if (qrBox.hidden) {

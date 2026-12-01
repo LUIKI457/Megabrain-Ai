@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocketpal-shell-v16';
+const CACHE_NAME = 'pocketpal-shell-v17';
 const CORE_FILES = [
   '/Megabrain-Ai/', '/Megabrain-Ai/control/', '/Megabrain-Ai/eyes/', '/Megabrain-Ai/focus/', '/Megabrain-Ai/notes/', '/Megabrain-Ai/shortcuts/',
   '/Megabrain-Ai/manifest.webmanifest', '/Megabrain-Ai/control.webmanifest', '/Megabrain-Ai/eyes.webmanifest',
