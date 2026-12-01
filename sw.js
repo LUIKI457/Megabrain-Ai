@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocketpal-shell-v18';
+const CACHE_NAME = 'pocketpal-shell-v19';
 const CORE_FILES = [
   '/Megabrain-Ai/', '/Megabrain-Ai/control/', '/Megabrain-Ai/eyes/', '/Megabrain-Ai/focus/', '/Megabrain-Ai/notes/', '/Megabrain-Ai/shortcuts/',
   '/Megabrain-Ai/manifest.webmanifest', '/Megabrain-Ai/control.webmanifest', '/Megabrain-Ai/eyes.webmanifest',
@@ -11,8 +11,9 @@ const CORE_FILES = [
   '/Megabrain-Ai/assets/js/vendor/qrcode-generator.js',
   '/Megabrain-Ai/assets/js/supabase-config.js', '/Megabrain-Ai/assets/js/realtime-socket.js'
 ];
+const PRECACHE_REQUESTS = CORE_FILES.map(path => `${path}?pocketpal=${CACHE_NAME}`);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_REQUESTS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('pocketpal-shell-') && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
