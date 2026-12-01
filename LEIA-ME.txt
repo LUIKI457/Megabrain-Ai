@@ -1,0 +1,50 @@
+POCKETPAL — OLHOS DO PIP
+========================
+
+O modo principal mostra apenas os olhos animados do Pip em tela cheia. O menu discreto (•••) reúne instalação e sincronização. A interface de controles é separada em /Megabrain-Ai/control/.
+
+O QUE ESTÁ INCLUÍDO
+-------------------
+- Tela eyes-only em /Megabrain-Ai/ e /Megabrain-Ai/eyes/.
+- PWA instalável e cache offline das páginas e recursos.
+- Pareamento Supabase Realtime entre celulares, código aleatório de 10 dígitos e QR.
+- Controles remotos de piscada, expressão, direção e comandos de voz compatíveis.
+- Temporizador de foco, notas locais e atalhos.
+
+PUBLICAÇÃO NO GITHUB PAGES
+--------------------------
+O site público é https://luiki457.github.io/Megabrain-Ai/. Os caminhos, links, manifestos e o service worker usam o prefixo /Megabrain-Ai/, exigido para sites de projeto no GitHub Pages. O GitHub Pages continua sendo hospedagem estática; a conexão dos aparelhos é feita pelo Supabase Realtime.
+
+O projeto Supabase Megabrain-Ai já existente está no plano Free e custa US$ 0. Os limites oficiais incluem 2 milhões de mensagens Realtime por mês, 200 conexões simultâneas e 100 mensagens por segundo. Projetos gratuitos podem ser pausados depois de uma semana sem atividade, então a sincronização poderá exigir reativar o projeto.
+
+INSTALAR E PAREAR
+-----------------
+1. Abra https://luiki457.github.io/Megabrain-Ai/ no celular que mostrará os olhos.
+2. Toque em ••• e escolha “Instalar neste celular”, ou use “Adicionar à tela inicial” no navegador.
+3. Toque em “Sincronizar celular novo”. O Pip mostra um código aleatório de 10 dígitos e um QR.
+4. No segundo celular, abra https://luiki457.github.io/Megabrain-Ai/control/ e escaneie o QR ou digite o código.
+5. Quando conectado, use os botões de expressão, o direcional ou os comandos de voz compatíveis com o navegador.
+
+PRIVACIDADE E SEGURANÇA
+-----------------------
+O canal de pareamento é público para clientes Supabase. Trate o código temporário de 10 dígitos como uma senha: não o publique. Quem tiver o código enquanto a tela estiver aberta pode enviar apenas comandos permitidos de piscada, humor e direção. O app envia pelo Supabase apenas o comando reconhecido, não o áudio; a captura e o processamento seguem as regras do navegador e do serviço de reconhecimento usado por ele. Notas e tarefas não são transmitidas. A chave sb_publishable usada no navegador é publicável por definição; não inclua chaves secretas de servidor no app.
+
+Notas, tarefas e preferências ficam no armazenamento local e não são sincronizadas. Broadcast e Presence são usados apenas para comandos e estado de conexão; o PocketPal não cria tabelas nem grava essas informações no banco Supabase. A conexão entre celulares precisa de internet.
+
+RODAR O RELAY OPCIONAL
+----------------------
+Se preferir o servidor WebSocket próprio em vez do Supabase Realtime, requer Node.js 22 ou mais recente. Na raiz do pacote, execute:
+
+  node server.js
+
+O servidor escuta a variável PORT (padrão: 3000). Use um serviço HTTPS que suporte WebSocket e abra o app no mesmo host. Reiniciar o servidor encerra os pareamentos mantidos em memória.
+
+ESTRUTURA
+---------
+- index.html e eyes/: experiência de olhos.
+- control/: interface de pareamento e controles.
+- focus/, notes/, shortcuts/: ferramentas locais.
+- assets/ e icons/: estilos, scripts e ícones.
+- *.webmanifest e sw.js: instalação e cache offline.
+- assets/js/supabase-config.js e realtime-socket.js: conexão pública Realtime.
+- server.js e Dockerfile: alternativa de relay WebSocket próprio.

@@ -1,5 +1,38 @@
-const CACHE='megabrain-v6';
-const ASSETS=['./','./index.html','./app.js','./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return res}).catch(()=>caches.match('./index.html'))))});
+const CACHE_NAME = 'pocketpal-shell-v11';
+const CORE_FILES = [
+  '/Megabrain-Ai/', '/Megabrain-Ai/control/', '/Megabrain-Ai/eyes/', '/Megabrain-Ai/focus/', '/Megabrain-Ai/notes/', '/Megabrain-Ai/shortcuts/',
+  '/Megabrain-Ai/manifest.webmanifest', '/Megabrain-Ai/control.webmanifest', '/Megabrain-Ai/eyes.webmanifest',
+  '/Megabrain-Ai/icons/eyes.svg', '/Megabrain-Ai/icons/pal.svg',
+  '/Megabrain-Ai/icons/eyes-192.png', '/Megabrain-Ai/icons/eyes-512.png', '/Megabrain-Ai/icons/eyes-maskable-512.png',
+  '/Megabrain-Ai/icons/pal-192.png', '/Megabrain-Ai/icons/pal-512.png', '/Megabrain-Ai/icons/pal-maskable-512.png',
+  '/Megabrain-Ai/assets/css/app-v10.css', '/Megabrain-Ai/assets/js/app.js', '/Megabrain-Ai/assets/js/eyes.js', '/Megabrain-Ai/assets/js/controller.js',
+  '/Megabrain-Ai/assets/js/focus.js', '/Megabrain-Ai/assets/js/notes.js', '/Megabrain-Ai/assets/js/shortcuts.js',
+  '/Megabrain-Ai/assets/js/vendor/qrcode-generator.js',
+  '/Megabrain-Ai/assets/js/supabase-config.js', '/Megabrain-Ai/assets/js/realtime-socket.js'
+];
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('pocketpal-shell-') && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin || new URL(request.url).pathname === '/Megabrain-Ai/sync') return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
+      return response;
+    } catch {
+      if (request.mode === 'navigate') {
+        const fallback = await cache.match('/Megabrain-Ai/');
+        if (fallback) return fallback;
+      }
+      return new Response('Sem conexão e este recurso ainda não foi guardado neste aparelho.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
+  })());
+});

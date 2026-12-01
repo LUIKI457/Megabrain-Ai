@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080d16"><meta name="description" content="Abra seus sites e ferramentas favoritas com um toque.">
+  <link rel="manifest" href="/Megabrain-Ai/manifest.webmanifest"><link rel="icon" href="/Megabrain-Ai/icons/pal.svg" type="image/svg+xml"><link rel="stylesheet" href="/Megabrain-Ai/assets/css/app-v10.css"><title>Atalhos — PocketPal</title>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><a class="brand" href="/Megabrain-Ai/control/" aria-label="PocketPal, início"><span class="brand-mark" aria-hidden="true">p</span><span>Pocket<span class="brand-soft">Pal</span></span></a><a class="back-link" href="/Megabrain-Ai/control/">← <span>Início</span></a></header>
+    <main class="page subpage shortcuts-page">
+      <div class="subpage-intro"><p class="eyebrow">SEU CAMINHO MAIS CURTO</p><h1>O que é <span>importante?</span></h1><p>Seus lugares favoritos, a um toque de distância.</p></div>
+      <section class="shortcut-area"><div class="section-heading compact-heading"><div><p class="eyebrow">JÁ ESTÁ À MÃO</p><h2>Seu PocketPal</h2></div></div><div class="shortcut-grid internal-shortcuts"><a class="shortcut-card shortcut-focus" href="/Megabrain-Ai/focus/"><span class="shortcut-symbol" aria-hidden="true">◷</span><strong>Foco</strong><small>Temporizador</small></a><a class="shortcut-card shortcut-notes" href="/Megabrain-Ai/notes/"><span class="shortcut-symbol" aria-hidden="true">✎</span><strong>Notas</strong><small>Suas ideias</small></a></div></section>
+      <section class="shortcut-area custom-shortcut-area"><div class="section-heading compact-heading"><div><p class="eyebrow">FEITOS POR VOCÊ</p><h2>Seus atalhos</h2></div><span class="count-pill" id="shortcut-count">0</span></div>
+        <form class="shortcut-form" id="shortcut-form"><label class="field-label" for="shortcut-name">Nome</label><input id="shortcut-name" name="name" required maxlength="36" placeholder="Ex.: Minha biblioteca" autocomplete="off"><label class="field-label" for="shortcut-url">Endereço</label><input id="shortcut-url" name="url" required maxlength="240" placeholder="https://…" inputmode="url" autocomplete="url"><p class="form-hint">Use um link que comece com https:// ou http://</p><button class="button button-primary" type="submit">＋ Adicionar atalho</button></form>
+        <div class="shortcut-grid custom-shortcuts" id="custom-shortcuts" aria-live="polite"></div><div class="empty-state shortcut-empty" id="shortcuts-empty"><span class="empty-doodle" aria-hidden="true">↗</span><strong>Nenhum link por aqui ainda.</strong><p>Adicione os sites que você mais usa.</p></div>
+      </section>
+      <p class="privacy-note">Os atalhos são guardados só neste aparelho. Links externos abrem em uma nova aba.</p>
+    </main>
+    <nav class="bottom-nav" aria-label="Navegação principal"><a class="nav-item" href="/Megabrain-Ai/control/"><span aria-hidden="true">⌂</span><small>Início</small></a><a class="nav-item" href="/Megabrain-Ai/focus/"><span aria-hidden="true">◷</span><small>Foco</small></a><a class="nav-item" href="/Megabrain-Ai/notes/"><span aria-hidden="true">✎</span><small>Notas</small></a><a class="nav-item" href="/Megabrain-Ai/shortcuts/" aria-current="page"><span aria-hidden="true">↗</span><small>Atalhos</small></a></nav>
+  </div>
+  <script src="/Megabrain-Ai/assets/js/app.js" defer></script><script src="/Megabrain-Ai/assets/js/shortcuts.js" defer></script>
+</body>
+</html>

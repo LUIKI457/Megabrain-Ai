@@ -1,0 +1,33 @@
+{
+  "id": "/Megabrain-Ai/control-app",
+  "name": "PocketPal — Controles",
+  "short_name": "Pip Controle",
+  "description": "Controle os olhos do Pip e use suas ferramentas de bolso.",
+  "lang": "pt-BR",
+  "start_url": "/Megabrain-Ai/control/",
+  "scope": "/Megabrain-Ai/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "icons": [
+    {
+      "src": "/Megabrain-Ai/icons/eyes-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Megabrain-Ai/icons/eyes-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Megabrain-Ai/icons/eyes-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

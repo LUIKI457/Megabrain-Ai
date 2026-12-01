@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d16">
+  <meta name="description" content="Conecte o celular novo e controle os olhos do Pip.">
+  <link rel="manifest" href="/Megabrain-Ai/control.webmanifest">
+  <link rel="icon" href="/Megabrain-Ai/icons/eyes.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/Megabrain-Ai/assets/css/app-v10.css">
+  <title>Controles — PocketPal</title>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/Megabrain-Ai/control/" aria-label="PocketPal controles"><span class="brand-mark" aria-hidden="true">p</span><span>Pocket<span class="brand-soft">Pal</span></span></a>
+      <div class="top-actions"><button class="icon-button control-install" id="install-control" type="button" aria-label="Instalar os controles">＋</button></div>
+    </header>
+    <main class="page subpage control-page">
+      <div class="subpage-intro">
+        <p class="eyebrow">CELULAR NOVO · CONTROLE REMOTO</p>
+        <h1>Conecte os <span>olhinhos.</span></h1>
+        <p>Escaneie o QR ou abra o link compartilhado pelo celular antigo. Se preferir, digite o código de dez números.</p>
+      </div>
+      <section class="pair-card" aria-labelledby="pair-title">
+        <div class="pair-symbol" aria-hidden="true">⌁</div>
+        <h2 id="pair-title">Conectar com o celular antigo</h2>
+        <form id="pair-form">
+          <label class="field-label" for="pair-code">Código de 10 dígitos</label>
+          <input id="pair-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{10}" maxlength="10" placeholder="0000000000" required>
+          <button class="button button-primary" id="pair-submit" type="submit">Conectar</button>
+        </form>
+        <p class="pair-status" id="pair-status" role="status" aria-live="polite">No celular antigo, toque em ••• e escolha “Sincronizar celular novo”.</p>
+      </section>
+      <section class="remote-card" id="remote-controls" hidden aria-labelledby="remote-title">
+        <p class="eyebrow">CONECTADO AO OUTRO CELULAR</p>
+        <h2 id="remote-title">Dê um sinal para o Pip</h2>
+        <div class="voice-panel">
+          <button class="voice-toggle" id="voice-toggle" type="button" aria-pressed="false"><span aria-hidden="true">●</span> Falar com o Pip</button>
+          <p class="voice-status" id="voice-status" role="status" aria-live="polite">Toque e diga: “pisca”, “fica feliz” ou “olha pra esquerda”.</p>
+          <p class="voice-hint">O navegador reconhece a fala; só a ação segue para os olhos.</p>
+        </div>
+        <div class="remote-actions">
+          <button class="remote-action" data-command="blink" type="button"><span>✦</span>Piscar</button>
+          <button class="remote-action" data-mood="curious" type="button"><span>◉</span>Curioso</button>
+          <button class="remote-action" data-mood="happy" type="button"><span>⌣</span>Feliz</button>
+          <button class="remote-action" data-mood="sleepy" type="button"><span>⌒</span>Soninho</button>
+          <button class="remote-action" data-mood="neutral" type="button"><span>◌</span>Normal</button>
+        </div>
+        <section class="gaze-control" aria-labelledby="gaze-title">
+          <h3 id="gaze-title">Direção do olhar</h3>
+          <div class="gaze-pad" role="group" aria-label="Direcionar o olhar do Pip">
+            <button class="gaze-button gaze-up" data-look="up" type="button" aria-label="Olhar para cima">↑</button>
+            <button class="gaze-button gaze-left" data-look="left" type="button" aria-label="Olhar para a esquerda">←</button>
+            <button class="gaze-button gaze-center" data-look="center" type="button" aria-label="Olhar para frente">•</button>
+            <button class="gaze-button gaze-right" data-look="right" type="button" aria-label="Olhar para a direita">→</button>
+            <button class="gaze-button gaze-down" data-look="down" type="button" aria-label="Olhar para baixo">↓</button>
+          </div>
+        </section>
+        <button class="button button-quiet disconnect-button" id="disconnect-control" type="button">Desconectar</button>
+      </section>
+      <section class="tool-grid control-tools">
+        <a class="tool-card tool-focus" href="/Megabrain-Ai/focus/"><span class="tool-icon" aria-hidden="true">◷</span><span><strong>Foco</strong><small>Temporizador</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
+        <a class="tool-card tool-notes" href="/Megabrain-Ai/notes/"><span class="tool-icon" aria-hidden="true">✎</span><span><strong>Notas</strong><small>Guardadas neste celular</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
+      </section>
+      <p class="privacy-note">Só os comandos de expressão e olhar passam pela conexão. Notas e outros dados não são sincronizados. A conexão requer internet nos dois aparelhos.</p>
+    </main>
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <a class="nav-item" href="/Megabrain-Ai/control/" aria-current="page"><span aria-hidden="true">⌂</span><small>Controle</small></a>
+      <a class="nav-item" href="/Megabrain-Ai/focus/"><span aria-hidden="true">◷</span><small>Foco</small></a>
+      <a class="nav-item" href="/Megabrain-Ai/notes/"><span aria-hidden="true">✎</span><small>Notas</small></a>
+      <a class="nav-item" href="/Megabrain-Ai/shortcuts/"><span aria-hidden="true">↗</span><small>Atalhos</small></a>
+    </nav>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="/Megabrain-Ai/assets/js/supabase-config.js" defer></script>
+  <script src="/Megabrain-Ai/assets/js/realtime-socket.js" defer></script>
+  <script src="/Megabrain-Ai/assets/js/app.js" defer></script>
+  <script src="/Megabrain-Ai/assets/js/controller.js" defer></script>
+</body>
+</html>
