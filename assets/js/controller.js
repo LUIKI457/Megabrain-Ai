@@ -201,6 +201,9 @@
     const code = codeInput.value.replace(/\D/g, '').slice(0, 10);
     if (!/^\d{10}$/.test(code)) { status.textContent = 'Digite os dez números mostrados no celular antigo.'; return; }
     intentionalClose = true; clearTimeout(reconnectTimer); socket?.close();
+    controls.hidden = true;
+    if (disconnectButton) disconnectButton.hidden = true;
+    stopVoice('Conectando ao celular dos olhos…');
     session += 1; currentCode = code; reconnectAttempt = 0; pairedOnce = false; hasConnectedOnce = false; intentionalClose = false;
     connect(currentCode, session);
   });
@@ -325,6 +328,7 @@
     intentionalClose = true; session += 1; clearTimeout(reconnectTimer);
     stopVoice('Comandos de voz pausados.');
     socket?.close(); socket = null; pairedOnce = false; reconnectAttempt = 0;
+    controls.hidden = true;
     disconnectButton.hidden = true; status.textContent = 'Desconectado. O código continua ativo enquanto a tela dos olhos estiver aberta.';
   });
   codeInput?.addEventListener('input', () => { codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 10); });
