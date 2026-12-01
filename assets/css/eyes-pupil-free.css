@@ -1,0 +1,80 @@
+/* Expressive, pupil-free Pip eyes: direction comes from the luminous surface and eye shape. */
+.eyes-pair {
+  --gaze-x: 0%;
+  --gaze-y: 0%;
+  --gaze-tilt: 0deg;
+  --gaze-scale-x: 1;
+  --gaze-scale-y: 1;
+}
+
+.pip-eye {
+  background: radial-gradient(
+    ellipse at calc(46% + var(--gaze-x)) calc(39% + var(--gaze-y)),
+    #e9fff9 0,
+    #b7f9ec 39%,
+    #69ded0 73%,
+    #31aaa4 100%
+  );
+  transition: background .55s ease, transform .55s cubic-bezier(.2,.8,.2,1), height .34s, border-radius .34s;
+}
+
+.pip-eye::before {
+  position: absolute;
+  inset: 10%;
+  content: '';
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 20%, rgba(255,255,255,.18), transparent 63%);
+  pointer-events: none;
+}
+
+.pip-eye {
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y));
+}
+
+.pip-glint {
+  z-index: 1;
+  top: 23%;
+  left: 29%;
+  width: 9%;
+  height: 7%;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 0 14px rgba(255,255,255,.72);
+}
+
+.look-left {
+  --gaze-x: -10%;
+  --gaze-tilt: -3deg;
+  --gaze-scale-x: .97;
+}
+
+.look-right {
+  --gaze-x: 10%;
+  --gaze-tilt: 3deg;
+  --gaze-scale-x: .97;
+}
+
+.look-up {
+  --gaze-y: -10%;
+  --gaze-scale-y: .94;
+}
+
+.look-down {
+  --gaze-y: 10%;
+  --gaze-scale-y: .94;
+}
+
+.look-center {
+  --gaze-x: 0%;
+  --gaze-y: 0%;
+  --gaze-tilt: 0deg;
+  --gaze-scale-x: 1;
+  --gaze-scale-y: 1;
+}
+
+.mood-curious .pip-eye:first-child {
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(1.16);
+}
+
+.mood-curious .pip-eye:last-child {
+  transform: rotate(var(--gaze-tilt)) scale(var(--gaze-scale-x), var(--gaze-scale-y)) scale(.96);
+}
